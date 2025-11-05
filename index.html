@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FoodFinder — Restaurant Recommendation App</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#9aa7b2;
+      --accent:#ff6b6b;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:14px;
+      --shadow: 0 6px 18px rgba(2,6,23,0.6);
+      --glass-border: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    html,body{height:100%;margin:0;background:
+      linear-gradient(180deg,#07101a 0%, #071622 60%), radial-gradient(800px 600px at 10% 10%, rgba(255,107,107,0.04), transparent 10%);
+      color:#e6f0f2;}
+    header{padding:28px 28px 8px 28px; display:flex; gap:16px; align-items:center; justify-content:space-between}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:
+      conic-gradient(from 200deg,#ff6b6b,#f09a3e,#ff6b6b);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#07101a;
+      box-shadow: 0 6px 18px rgba(240,154,62,0.12);
+      font-family:Inter, sans-serif;
+    }
+    .title{font-size:18px;font-weight:700}
+    .subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+    .controls{display:flex;gap:12px;align-items:center}
+    .searchBox{
+      background:var(--glass);border:1px solid var(--glass-border);padding:10px;border-radius:12px;display:flex;gap:8px;align-items:center;
+      min-width:420px;
+    }
+    .searchBox input{background:transparent;border:0;outline:none;color:inherit;padding:6px;font-size:14px;width:220px}
+    .searchBox select{background:transparent;border:0;color:var(--muted);outline:none}
+    .btn{
+      background:linear-gradient(180deg,var(--accent), #ff4f4f);
+      border:0;padding:10px 14px;border-radius:10px;color:#07101a;font-weight:700;cursor:pointer;box-shadow:var(--shadow);
+    }
+    main{padding:14px 28px 60px}
+    .banner{
+      display:flex;gap:16px;align-items:center;background:linear-gradient(90deg, rgba(255,107,107,0.06), rgba(240,154,62,0.03));
+      padding:14px;border-radius:12px;border:1px solid var(--glass-border);margin:10px 0;
+    }
+    .grid{display:grid;grid-template-columns: repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:18px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:12px;border-radius:12px;border:1px solid var(--glass-border);box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+      display:flex;flex-direction:column;gap:10px;min-height:320px;
+    }
+    .thumb{height:160px;border-radius:10px;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,0.03)}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .name{font-weight:700;font-size:15px}
+    .addr{font-size:12px;color:var(--muted);margin-top:4px}
+    .rating{display:inline-flex;gap:6px;align-items:center;background:rgba(0,0,0,0.25);padding:6px 8px;border-radius:999px;font-weight:700}
+    .actions{display:flex;gap:8px;align-items:center;margin-top:auto}
+    .fav{border:1px dashed rgba(255,255,255,0.04);padding:8px;border-radius:10px;cursor:pointer}
+    .fav.active{background:linear-gradient(90deg,#ff9a9a,#ff6b6b);color:#07101a;border:0}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid var(--glass-border);font-size:12px;color:var(--muted)}
+    .empty{opacity:0.7;color:var(--muted);text-align:center;margin-top:30px}
+    footer{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:40}
+    .modal{background:linear-gradient(180deg,#071521,#051018);padding:18px;border-radius:14px;border:1px solid var(--glass-border);width:min(760px,96%);box-shadow:var(--shadow);color:#e7f3f6}
+    .modal h3{margin:0}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    @media(max-width:720px){
+      .searchBox{min-width:unset;width:100%}
+      header{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">FF</div>
+      <div>
+        <div class="title">FoodFinder</div>
+        <div class="subtitle">Search restaurants & favorite dishes — single-file web app</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="searchBox" role="search" aria-label="Search restaurants">
+        <input id="cityInput" placeholder="Enter city (e.g., Mumbai)" />
+        <select id="cuisineSelect" aria-label="Cuisine select">
+          <option value="">Any cuisine</option>
+          <option>Italian</option>
+          <option>Chinese</option>
+          <option>Indian</option>
+          <option>Mexican</option>
+          <option>Thai</option>
+          <option>American</option>
+          <option>Japanese</option>
+        </select>
+        <button id="searchBtn" class="btn">Search</button>
+      </div>
+      <button id="toggleMock" class="pill" title="Toggle mock data">Mock: OFF</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="statusBanner" class="banner" style="display:none"></div>
+
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Results</h2>
+        <div class="pill">Favorites: <span id="favCount">0</span></div>
+      </div>
+
+      <div id="resultsGrid" class="grid" aria-live="polite"></div>
+      <div id="emptyNotice" class="empty" style="display:none">No results yet — search by city or cuisine.</div>
+    </section>
+
+    <!-- Modal for details -->
+    <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal" role="document">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div>
+            <h3 id="modalTitle">Restaurant</h3>
+            <div id="modalCuisine" style="color:var(--muted);margin-top:6px">cuisine</div>
+          </div>
+          <div>
+            <button id="modalClose" class="pill">Close</button>
+          </div>
+        </div>
+        <div id="modalImage" style="height:220px;border-radius:10px;background-size:cover;background-position:center;margin-top:12px;border:1px solid var(--glass-border)"></div>
+        <p id="modalAddress" style="margin-top:12px;color:var(--muted)"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <div class="rating" id="modalRating">★ 4.5</div>
+          <div id="modalActions"></div>
+        </div>
+        <div class="tags" id="modalTags"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    Built for your SESD assignment — single-file web app. Favorites saved to <code>localStorage</code>.
+  </footer>
+
+  <script>
+  /**************************************************************************
+   * FoodFinder — single-file app
+   *
+   * How to use:
+   *  - If you have a Zomato API key:
+   *      1) Set ZOMATO_API_KEY variable below to your key.
+   *      2) Remove mock or toggle Mock OFF.
+   *
+   *  - If you don't have a key or CORS blocks requests, use Mock mode (app will
+   *    show realistic mock results).
+   *
+   * Note: Zomato legacy API endpoints used here: https://developers.zomato.com/api/v2.1/search
+   * (This is a teaching/demo integration; adjust for whichever API you actually choose).
+   **************************************************************************/
+
+  // ---------- CONFIG ----------
+  const ZOMATO_API_KEY = ""; // <-- PUT YOUR ZOMATO API KEY HERE if you have one
+  const ZOMATO_SEARCH_URL = "https://developers.zomato.com/api/v2.1/search"; // legacy endpoint
+  // Toggle or use the Mock button in UI. By default, use mock if no API key.
+  let useMock = (!ZOMATO_API_KEY);
+
+  // ---------- DOM ----------
+  const cityInput = document.getElementById('cityInput');
+  const cuisineSelect = document.getElementById('cuisineSelect');
+  const searchBtn = document.getElementById('searchBtn');
+  const resultsGrid = document.getElementById('resultsGrid');
+  const emptyNotice = document.getElementById('emptyNotice');
+  const favCountEl = document.getElementById('favCount');
+  const statusBanner = document.getElementById('statusBanner');
+  const toggleMockBtn = document.getElementById('toggleMock');
+
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalCuisine = document.getElementById('modalCuisine');
+  const modalImage = document.getElementById('modalImage');
+  const modalAddress = document.getElementById('modalAddress');
+  const modalRating = document.getElementById('modalRating');
+  const modalTags = document.getElementById('modalTags');
+  const modalActions = document.getElementById('modalActions');
+  const modalClose = document.getElementById('modalClose');
+
+  // ---------- Favorites (localStorage) ----------
+  const LS_KEY = 'foodfinder_favorites_v1';
+  function loadFavorites(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){return {}}
+  }
+  function saveFavorites(obj){
+    localStorage.setItem(LS_KEY, JSON.stringify(obj));
+    updateFavCount();
+  }
+  function isFavorited(id){
+    const favs = loadFavorites();
+    return !!favs[id];
+  }
+  function toggleFavorite(item){
+    const favs = loadFavorites();
+    if(favs[item.id]){ delete favs[item.id]; }
+    else { favs[item.id] = item; }
+    saveFavorites(favs);
+  }
+  function updateFavCount(){
+    const favs = loadFavorites();
+    favCountEl.textContent = Object.keys(favs).length;
+  }
+  updateFavCount();
+
+  // ---------- UI helpers ----------
+  function showStatus(text, isError=false){
+    statusBanner.style.display = 'flex';
+    statusBanner.style.color = isError ? '#ffd2d2' : '#c9ffe0';
+    statusBanner.innerHTML = text;
+    setTimeout(()=>{ statusBanner.style.display = 'none'; }, 7000);
+  }
+
+  function renderCard(r){
+    // r should have: id, name, image, address, cuisines, rating
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="thumb" style="background-image:url('${r.image || placeholderImage(r)}')"></div>
+      <div>
+        <div class="meta">
+          <div>
+            <div class="name">${escapeHtml(r.name)}</div>
+            <div class="addr">${escapeHtml(r.address || '')}</div>
+          </div>
+          <div class="rating">★ ${r.rating !== undefined ? r.rating.toFixed(1) : '—'}</div>
+        </div>
+        <div style="margin-top:8px;color:var(--muted);font-size:13px">${escapeHtml(r.cuisines || '')}</div>
+      </div>
+      <div class="actions">
+        <button class="fav" data-id="${r.id}">${isFavorited(r.id) ? '♥ Favorited' : '♡ Favorite'}</button>
+        <button class="pill" data-id="${r.id}" data-action="view">View</button>
+      </div>
+    `;
+    // events
+    div.querySelector('.fav').addEventListener('click', e=>{
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      toggleFavorite(r);
+      btn.classList.toggle('active', isFavorited(r.id));
+      btn.innerText = isFavorited(r.id) ? '♥ Favorited' : '♡ Favorite';
+      updateFavCount();
+    });
+    div.querySelector('[data-action="view"]').addEventListener('click', ()=> openModal(r));
+    return div;
+  }
+
+  function escapeHtml(str=''){
+    return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function placeholderImage(r){
+    // generate a nice placeholder via unsplash source (works without key)
+    const q = encodeURIComponent((r.cuisines || 'food') + ' food');
+    return `https://source.unsplash.com/collection/9486578/800x600?${q}`;
+  }
+
+  function openModal(r){
+    modalTitle.textContent = r.name;
+    modalCuisine.textContent = r.cuisines || '—';
+    modalImage.style.backgroundImage = `url('${r.image || placeholderImage(r)}')`;
+    modalAddress.textContent = r.address || 'Address not available';
+    modalRating.textContent = `★ ${r.rating !== undefined ? r.rating.toFixed(1) : '—'}`;
+    modalTags.innerHTML = '';
+    (r.tags || []).slice(0,6).forEach(t=>{
+      const el = document.createElement('div'); el.className='pill'; el.textContent = t; modalTags.appendChild(el);
+    });
+    modalActions.innerHTML = '';
+    const favBtn = document.createElement('button');
+    favBtn.className = 'fav ' + (isFavorited(r.id) ? 'active' : '');
+    favBtn.innerText = isFavorited(r.id) ? '♥ Favorited' : '♡ Favorite';
+    favBtn.addEventListener('click', ()=>{
+      toggleFavorite(r);
+      favBtn.classList.toggle('active', isFavorited(r.id));
+      favBtn.innerText = isFavorited(r.id) ? '♥ Favorited' : '♡ Favorite';
+      updateFavCount();
+      // update grid button states (simple approach: re-render results)
+      // For performance we could sync individual buttons; here we'll re-render visible results from lastResults
+      renderResults(lastResults || []);
+    });
+    modalActions.appendChild(favBtn);
+
+    modalBackdrop.style.display = 'flex';
+  }
+  modalClose.addEventListener('click', ()=> modalBackdrop.style.display = 'none');
+  modalBackdrop.addEventListener('click', (e)=>{ if(e.target === modalBackdrop) modalBackdrop.style.display='none'; });
+
+  // ---------- Mock data (used when no API or toggle enabled) ----------
+  const MOCK_SAMPLE = [
+    {
+      id: 'mock-1',
+      name: 'Citrus Spice — Urban Bistro',
+      image: 'https://images.unsplash.com/photo-1546069901-eacef0df6022?auto=format&fit=crop&w=900&q=60',
+      address: '12 Ocean Street, MG Road',
+      cuisines: 'Indian, Continental',
+      rating: 4.6,
+      tags: ['Fine dining','Vegetarian options','Outdoor seating']
+    },
+    {
+      id: 'mock-2',
+      name: 'Pasta Pronto',
+      image: 'https://images.unsplash.com/photo-1547592166-4b7b3a9fa6d9?auto=format&fit=crop&w=900&q=60',
+      address: '47 Hillview Avenue',
+      cuisines: 'Italian',
+      rating: 4.2,
+      tags: ['Pasta','Family Friendly','Delivery']
+    },
+    {
+      id: 'mock-3',
+      name: 'Wok & Roll',
+      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=60',
+      address: '9 Lotus Plaza',
+      cuisines: 'Chinese, Asian',
+      rating: 4.1,
+      tags: ['Quick bites','Takeaway']
+    },
+    {
+      id: 'mock-4',
+      name: 'Taco Town',
+      image: 'https://images.unsplash.com/photo-1544025162-2c7b1a3ed2a7?auto=format&fit=crop&w=900&q=60',
+      address: '5 Market Lane',
+      cuisines: 'Mexican',
+      rating: 4.4,
+      tags: ['Street food','Spicy','Late night']
+    }
+  ];
+
+  // ---------- Networking: Zomato integration ----------
+  async function fetchZomato(queryCity, cuisine){
+    // Zomato's search endpoint supports q, entity_id, entity_type, cuisines etc.
+    // We'll use q=queryCity + cuisine to keep it simple. For production, you should look up city_id first.
+    const q = [queryCity, cuisine].filter(Boolean).join(' ');
+    const url = new URL(ZOMATO_SEARCH_URL);
+    url.searchParams.set('q', q || '');
+    url.searchParams.set('count', '20');
+
+    const headers = new Headers();
+    headers.append('user-key', ZOMATO_API_KEY);
+
+    const resp = await fetch(url.toString(), { headers });
+    if(!resp.ok) throw new Error(`Zomato API error ${resp.status}`);
+    const data = await resp.json();
+    // data.restaurants is array of { restaurant: {...} }
+    if(!data.restaurants) return [];
+    return data.restaurants.map(r => {
+      const rest = r.restaurant || r;
+      return {
+        id: rest.id || rest.R.res_id || rest.name,
+        name: rest.name || 'Unknown',
+        image: (rest.featured_image || rest.thumb) || (rest.photos && rest.photos[0] && rest.photos[0].photo && rest.photos[0].photo.url) || '',
+        address: (rest.location && rest.location.address) || rest.address || '',
+        cuisines: rest.cuisines || '',
+        rating: (rest.user_rating && parseFloat(rest.user_rating.aggregate_rating)) || rest.aggregate_rating || null,
+        tags: []
+      };
+    });
+  }
+
+  // lastResults stored to allow re-render after favorite toggles
+  let lastResults = [];
+
+  async function searchAndRender(){
+    const city = cityInput.value.trim();
+    const cuisine = cuisineSelect.value.trim();
+    resultsGrid.innerHTML = '';
+    emptyNotice.style.display = 'none';
+    showStatus('Searching…');
+
+    try{
+      let results = [];
+      if(useMock){
+        // create filtered mock set
+        results = MOCK_SAMPLE.filter(m=>{
+          const q1 = city ? (m.address + ' ' + m.name).toLowerCase().includes(city.toLowerCase()) : true;
+          const q2 = cuisine ? m.cuisines.toLowerCase().includes(cuisine.toLowerCase()) : true;
+          return q1 && q2;
+        });
+        // if none match, return full mock with some score adjustments
+        if(results.length === 0) results = MOCK_SAMPLE;
+      } else {
+        // call Zomato
+        if(!ZOMATO_API_KEY){
+          throw new Error('No Zomato API key configured. Toggle Mock or add ZOMATO_API_KEY.');
+        }
+        const hits = await fetchZomato(city, cuisine);
+        results = hits;
+      }
+
+      lastResults = results;
+      renderResults(results);
+      showStatus(`Found ${results.length} results.`);
+    }catch(err){
+      console.error(err);
+      showStatus('Error: ' + err.message, true);
+      // fallback to mock automatically when real api fails
+      if(!useMock){
+        showStatus('Falling back to mock data.', false);
+        useMock = true;
+        toggleMockBtn.innerText = 'Mock: ON';
+        renderResults(MOCK_SAMPLE);
+      }
+    }
+  }
+
+  function renderResults(results){
+    resultsGrid.innerHTML='';
+    if(!results || results.length === 0){
+      emptyNotice.style.display = 'block';
+      return;
+    }
+    emptyNotice.style.display = 'none';
+    results.forEach(r=>{
+      resultsGrid.appendChild(renderCard(r));
+    });
+  }
+
+  // ---------- Events ----------
+  searchBtn.addEventListener('click', ()=> searchAndRender());
+  cityInput.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') searchAndRender(); });
+
+  toggleMockBtn.addEventListener('click', ()=>{
+    useMock = !useMock;
+    toggleMockBtn.innerText = useMock ? 'Mock: ON' : 'Mock: OFF';
+    showStatus(useMock ? 'Mock data enabled.' : 'Mock data disabled.');
+    // re-run last search if there was one
+    if((cityInput.value||cuisineSelect.value) && (lastResults && lastResults.length)) {
+      // re-run to fetch actual data if toggling to real
+      searchAndRender();
+    }
+  });
+
+  // initial UI
+  toggleMockBtn.innerText = useMock ? 'Mock: ON' : 'Mock: OFF';
+  if(useMock){
+    statusBanner.style.display = 'flex';
+    statusBanner.innerText = 'No API key detected — using mock data. Put your ZOMATO_API_KEY in the file to use the real API.';
+    setTimeout(()=> statusBanner.style.display='none', 6000);
+  } else {
+    statusBanner.style.display = 'none';
+  }
+
+  // initial sample render
+  renderResults(MOCK_SAMPLE);
+
+  // ---------- small utilities ----------
+  // For this single-file app there's no dependencies; all functions above produce a usable UI.
+  </script>
+</body>
+</html>
